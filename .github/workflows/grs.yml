@@ -2,7 +2,7 @@ name: Update README cards
 
 on:
   schedule:
-    - cron: "0 0 * * *" # Runs once daily at midnight UTC
+    - cron: "17 2 * * *" # Off-peak daily run (02:17 UTC)
   workflow_dispatch:
 
 jobs:
@@ -33,24 +33,17 @@ jobs:
           token: ${{ secrets.STATS_PAT }}
           fail_on_error: true
 
-      - name: Commit cards
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile/*.svg
-          git commit -m "Update README cards" || exit 0
-          git push
-
       - name: Generate streak stats
         uses: DenverCoder1/github-readme-streak-stats@v1
         with:
           options: user=${{ github.repository_owner }}&theme=transparent&disable_animations=true&hide_border=true&fire=E6EDF3&ring=E6EDF3&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=c3cad0&sideLabels=8B949E&dates=8B949E
           path: profile/streak.svg
+        env:
+          TOKEN: ${{ secrets.STATS_PAT }}
 
-      - name: Commit streak stats
+      - name: Commit all cards
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add profile/streak.svg
-          git commit -m "Update streak stats" || exit 0
-          git push
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add profile/*.svg
+          git diff --staged --quiet || (git commit -m "Update README cards" && git push)
